@@ -140,6 +140,32 @@ _C.MODEL.FactorizePhys.MD_INFERENCE = True
 _C.MODEL.FactorizePhys.MD_RESIDUAL = True
 
 # -----------------------------------------------------------------------------
+# BEAT (BEATPulseFormer, BEATBlinkMoEPulseFormer) — 기본값 = BEAT configs/beat.yaml
+# -----------------------------------------------------------------------------
+_C.MODEL.BEAT = CN()
+_C.MODEL.BEAT.TCN_KERNEL = 3
+_C.MODEL.BEAT.TCN_DILATIONS = [1, 2, 4, 8]    # RF 31 토큰 (T/4 해상도)
+_C.MODEL.BEAT.TCN_DROPOUT = 0.1
+_C.MODEL.BEAT.TCN_LAYER_SCALE_INIT = 1e-3
+_C.MODEL.BEAT.BAND_HZ = [0.7, 2.8]
+_C.MODEL.BEAT.SPECTRAL_WEIGHT = 0.1
+_C.MODEL.BEAT.MPPL_WEIGHT = 0.5
+_C.MODEL.BEAT.MPPL_WARMUP_EPOCHS = 5
+_C.MODEL.BEAT.MPPL_RAMP_EPOCHS = 10
+_C.MODEL.BEAT.MPPL_LAGS = [1, 2, 4]
+_C.MODEL.BEAT.MPPL_EDGE_CROP = 27
+_C.MODEL.BEAT.MPPL_FILTER_ORDER = 4
+
+# BlinkMoE gate — 기본값 = egoPPG-BlinkMoE ml/config.py
+_C.MODEL.GATE_HIDDEN = 16         # TemporalEncoder 채널
+_C.MODEL.GATE_LAYERS = 3          # dilation [1,2,4] → RF 15프레임 ≈ 0.5s
+_C.MODEL.GATE_HEAD = 'shallow'    # 'shallow' | 'deep'
+_C.MODEL.GATE_MODE = 'learned'    # 'learned' | 'fixed'(g=0.5) | 'direct'(g=p)
+_C.MODEL.GATE_RESIDUAL = False
+# 통제 실험: 각 청크에 같은 split의 다른 청크 p(t)를 넣는다(train/valid/test 모두)
+_C.MODEL.BLINK_SHUFFLE = False
+
+# -----------------------------------------------------------------------------
 # Specific parameters for iBVPNet parameters
 # -----------------------------------------------------------------------------
 _C.MODEL.iBVPNet = CN()

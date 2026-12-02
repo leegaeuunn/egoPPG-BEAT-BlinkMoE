@@ -5,6 +5,7 @@ import os
 import random
 import torch
 
+from functools import partial
 from ml import data_loader, trainer, ml_helper
 from ml.config import get_config
 from utils import get_participants_lists
@@ -50,6 +51,8 @@ def train_and_test(config, data_loader_dict, trainer_params):
         model_trainer = trainer.PhysNetSATrainer.PhysNetSATrainer(config, data_loader_dict, trainer_params)
     elif config.MODEL.NAME == 'PulseFormer':
         model_trainer = trainer.PulseFormerTrainer.PulseFormerTrainer(config, data_loader_dict, trainer_params)
+    elif config.MODEL.NAME in ('BEATPulseFormer', 'BEATBlinkMoEPulseFormer'):
+        model_trainer = trainer.BEATTrainer.BEATTrainer(config, data_loader_dict, trainer_params)
     else:
         raise ValueError('Your Model is Not Supported Yet!')
     model_trainer.train(data_loader_dict)
@@ -67,9 +70,18 @@ def test(config, data_loader_dict, trainer_params):
         model_trainer = trainer.PhysNetSATrainer.PhysNetSATrainer(config, data_loader_dict, trainer_params)
     elif config.MODEL.NAME == 'PulseFormer':
         model_trainer = trainer.PulseFormerTrainer.PulseFormerTrainer(config, data_loader_dict, trainer_params)
+    elif config.MODEL.NAME in ('BEATPulseFormer', 'BEATBlinkMoEPulseFormer'):
+        model_trainer = trainer.BEATTrainer.BEATTrainer(config, data_loader_dict, trainer_params)
     else:
         raise ValueError('Your Model is Not Supported Yet!')
     return model_trainer.test(data_loader_dict)
+
+
+def get_dataset_class(config):
+    """BlinkMoE 모델만 p(t)를 함께 읽는 loader를 쓴다. 나머지는 원래 DatasetLoader."""
+    if config.MODEL.NAME == 'BEATBlinkMoEPulseFormer':
+        return partial(data_loader.BlinkDatasetLoader.BlinkDatasetLoader, blink_shuffle=config.MODEL.BLINK_SHUFFLE)
+    return data_loader.DatasetLoader.DatasetLoader
 
 
 def main():
@@ -133,7 +145,7 @@ def main():
             # %% Train and validate
             if config.TOOLBOX_MODE == "train_and_test":
                 # Define train data loader
-                train_loader = data_loader.DatasetLoader.DatasetLoader
+                train_loader = get_dataset_class(config)
                 train_data_loader = train_loader(
                     dataset_name="Train",
                     cv_split_files=cv_split_files['train'][cv_split],
@@ -149,7 +161,7 @@ def main():
                     generator=train_generator)
 
                 # Define valid data loader
-                valid_loader = data_loader.DatasetLoader.DatasetLoader
+                valid_loader = get_dataset_class(config)
                 valid_data_loader = valid_loader(
                     dataset_name="Valid",
                     cv_split_files=cv_split_files['valid'][cv_split],
@@ -167,7 +179,7 @@ def main():
             # %% Test
             if config.TOOLBOX_MODE == "train_and_test" or config.TOOLBOX_MODE == "only_test":
                 # Define test data loader
-                test_loader = data_loader.DatasetLoader.DatasetLoader
+                test_loader = get_dataset_class(config)
                 if config.TRAIN.DATA.DATASET == config.TEST.DATA.DATASET:
                     input_signals, label_signals = config.INPUT_SIGNALS, config.LABEL_SIGNALS
                 else:
