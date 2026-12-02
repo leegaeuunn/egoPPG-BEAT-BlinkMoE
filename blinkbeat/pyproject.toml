@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blinkbeat"
+version = "0.1.0"
+description = "BEAT + BlinkMoE: blink-gated experts on the BEAT bottleneck DW-TCN (research code)"
+requires-python = ">=3.11"
+# BEAT (package `eccvw2`, juhapark-26.github.io@80ecc20 code/beat) is installed
+# separately with `pip install -e <BEAT>/code/beat`; it pins its own versions.
+dependencies = ["numpy", "scipy", "pandas", "PyYAML", "tqdm", "torch", "torchvision"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

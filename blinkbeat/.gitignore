@@ -1,0 +1,6 @@
+outputs/
+__pycache__/
+*.egg-info/
+*.pt
+*.pth
+*.npz
