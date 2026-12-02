@@ -1,3 +1,42 @@
+# egoPPG-BEAT-BlinkMoE
+
+> **This repository is a research fork of [eth-siplab/egoPPG](https://github.com/eth-siplab/egoPPG)
+> (commit [`5bb8437`](https://github.com/eth-siplab/egoPPG/commit/5bb8437a13bfa4ee8ced89126dec66db4c40f4c0)).**
+> It is not affiliated with or endorsed by the original authors.
+
+## Attribution
+
+This repository builds on the following works. All credit for the original code belongs to their respective authors.
+
+| Source | What is used here | Link |
+|---|---|---|
+| **egoPPG** (Braun et al., ICCV 2025) | The entire code base: preprocessing, training toolbox, PulseFormer model, evaluation | [eth-siplab/egoPPG](https://github.com/eth-siplab/egoPPG) · [paper](https://arxiv.org/abs/2502.20879) |
+| **BEAT** | Bottleneck DW-TCN temporal mixer and loss terms (L_wave, L_spec, L_MPPL), ported from `code/beat` at commit `80ecc20` into `ml/models/BEATPulseFormer.py` and `ml/loss/BEATLoss.py`; used as a pinned dependency by `blinkbeat/` | [juhapark-26/juhapark-26.github.io @ 80ecc20](https://github.com/juhapark-26/juhapark-26.github.io/tree/80ecc20/code/beat) |
+| **rPPG-Toolbox** | Code structure of the original egoPPG toolbox is inspired by it (as stated by the egoPPG authors) | [ubicomplab/rPPG-Toolbox](https://github.com/ubicomplab/rPPG-Toolbox) |
+
+### Changes in this fork
+
+- `ml/models/BEATPulseFormer.py`, `ml/models/temporal_gate.py`: BEAT and BEAT + blink-aware MoE (BlinkMoE) on top of PulseFormer
+- `ml/loss/BEATLoss.py`, `ml/trainer/BEATTrainer.py`, `ml/data_loader/BlinkDatasetLoader.py`: BEAT loss, trainer, and blink-probability data loader
+- `configs/ml/egoppg_egoppg_BEAT*.yaml`: experiment configs (BEAT, BEAT-BlinkMoE, shuffled-blink control)
+- Small registration changes in `ml/config.py`, `ml/main_ml.py`, `ml/trainer/__init__.py`, `ml/data_loader/__init__.py`
+- `blinkbeat/`: standalone BlinkBEAT package (see [`blinkbeat/README.md`](blinkbeat/README.md))
+
+If you use this code, please cite the original egoPPG paper (see [Citation](#scroll-citation) below) and the BEAT work.
+
+## License
+
+**Neither the upstream egoPPG repository nor the BEAT repository specifies an open-source license** (no LICENSE file as of commit `5bb8437` and `80ecc20`, respectively).
+The original code therefore remains under the copyright of its authors, and this fork does not grant any additional license to it.
+Modifications and additions in this fork are © 2026 the fork author; no open-source license is granted at this time.
+For reuse of the original code, please contact the original authors.
+
+The **egoPPG-DB dataset is not included** in this repository. It is distributed by the original authors under a Data Transfer and Use Agreement (DTUA) for non-commercial academic research only (see below).
+
+---
+
+*The original egoPPG README follows.*
+
 ## egoPPG: Heart Rate Estimation from Eye Tracking Cameras in Egocentric Systems to Benefit Downstream Vision Tasks (ICCV 2025)
 
 [Björn Braun](https://bjoernbraun.com/), Rayan Armani, [Manuel Meier](https://github.com/meierman1), [Max Moebus](https://maxmoebus.com), [Christian Holz](https://www.christianholz.net)<br/>
